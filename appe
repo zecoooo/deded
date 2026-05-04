@@ -1,0 +1,65 @@
+import streamlit as st
+import pickle
+import numpy as np
+
+# Set page config for a slightly different look
+st.set_page_config(
+    page_title="Iris Flower Classifier",
+    page_icon="🌸",
+    layout="centered"
+)
+
+with open('model.pkl', 'rb') as file:
+    model = pickle.load(file)
+
+# --- Sidebar for information and image ---
+st.sidebar.header("About This App")
+st.sidebar.markdown(
+    """
+    This application uses a Machine Learning model (Random Forest Classifier)
+    to predict the species of an Iris flower based on its four key measurements:
+    Sepal Length, Sepal Width, Petal Length, and Petal Width.
+
+    The model was trained on the classic Iris dataset.
+    """
+)
+st.sidebar.image("https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Iris_versicolor_3.jpg/800px-Iris_versicolor_3.jpg", use_column_width=True)
+st.sidebar.markdown("**Iris Species:**")
+st.sidebar.markdown("- **Setosa:** Short, wide sepals and petals. Distinctive.")
+st.sidebar.markdown("- **Versicolor:** Intermediate in size.")
+st.sidebar.markdown("- **Virginica:** Long, narrow sepals and petals. Largest.")
+
+# --- Main content ---
+st.title("🌸 Iris Flower Species Predictor")
+st.markdown("--- # Visual separator")
+
+st.write("### Please enter the dimensions of the Iris flower below:")
+
+# Using columns for input fields for better layout
+col1, col2 = st.columns(2)
+
+with col1:
+    sepal_length = st.number_input("📏 Sepal Length (cm)", min_value=0.0, max_value=10.0, value=5.0, step=0.1, format="%.1f", help="Length of the sepal (the leaf-like part protecting the flower bud).")
+    petal_length = st.number_input("🌿 Petal Length (cm)", min_value=0.0, max_value=10.0, value=1.5, step=0.1, format="%.1f", help="Length of the petal (the colorful part of the flower).")
+
+with col2:
+    sepal_width = st.number_input("↔️ Sepal Width (cm)", min_value=0.0, max_value=10.0, value=3.0, step=0.1, format="%.1f", help="Width of the sepal.")
+    petal_width = st.number_input("⬇️ Petal Width (cm)", min_value=0.0, max_value=10.0, value=0.2, step=0.1, format="%.1f", help="Width of the petal.")
+
+st.markdown("---")
+
+# Prediction button
+if st.button("🔮 Predict Species", type="primary"):
+    user_data = np.array([[sepal_length, sepal_width, petal_length, petal_width]])
+    prediction = model.predict(user_data)
+    result = prediction[0]
+
+    classes = {0: 'Setosa 💙', 1: 'Versicolor 💚', 2: 'Virginica 💜'}
+    final_class = classes[result]
+
+    st.subheader("Prediction Result:")
+    st.success(f"Based on the input, the Iris flower is likely: **{final_class}**")
+    st.balloons() # Add a little celebration
+
+st.markdown("---")
+st.info("Developed with Streamlit and scikit-learn. Data from the classic Iris dataset. Model by Colab Composer.")
